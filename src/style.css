@@ -1,0 +1,29 @@
+:root { font: 16px/1.5 system-ui, sans-serif; color: #172e29; background: #f6f7f1; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+header { background: #183f35; color: white; padding: .75rem clamp(1rem, 4vw, 3rem); display: flex; align-items: center; justify-content: space-between; }
+h1, h2, p { margin: 0 0 .65rem; }
+header h1 { margin: 0; font-size: 1.45rem; }
+main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(20rem, 2fr); gap: 1.25rem; padding: clamp(1rem, 3vw, 2rem); max-width: 90rem; margin: auto; align-items: start; }
+#map { height: min(75vh, 48rem); border-radius: .75rem; background: #e1e8d9; }
+.journal { background: white; border: 1px solid #dae3d8; border-radius: .75rem; padding: 1rem; min-width: 0; }
+.actions, .coordinates { display: flex; flex-wrap: wrap; gap: .65rem; align-items: end; }
+.coordinates label { flex: 1 1 8rem; min-width: 0; }
+button, input, textarea, select { font: inherit; padding: .45rem .65rem; border: 1px solid #829b90; border-radius: .35rem; }
+button { min-height: 44px; background: #edf4ee; color: #183f35; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #286d99; outline-offset: 2px; }
+#add, #save { background: #245746; color: white; }
+form, article { border-top: 1px solid #dae3d8; padding-top: .85rem; overflow-wrap: anywhere; }
+form label { display: grid; gap: .2rem; margin-bottom: .65rem; }
+form button, img { margin-bottom: .65rem; }
+img { display: block; max-width: 100%; max-height: 20rem; border-radius: .35rem; }
+li { margin: .35rem 0; overflow-wrap: anywhere; }
+.notes { white-space: pre-wrap; }
+#status, #tiles { margin-top: .65rem; }
+@media (max-width: 720px) {
+  main { grid-template-columns: 1fr; }
+  #map { height: 42vh; min-height: 14rem; }
+}
+form input, form textarea, form select { width: 100%; min-width: 0; }
