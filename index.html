@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin">
+  <title>mynaMap</title>
+</head>
+<body>
+  <header><h1>mynaMap</h1><button id="refresh" type="button">Refresh</button></header>
+  <main>
+    <section class="map-panel" aria-label="Campus map">
+      <div id="map" aria-label="Interactive campus map"></div>
+      <p id="tiles" role="status" hidden>Map tiles are unavailable. You can still use the entry list and coordinates.</p>
+    </section>
+    <section class="journal" aria-label="Journal">
+      <div class="actions">
+        <label>Category <select id="filter"><option value="">All categories</option></select></label>
+        <button type="button" id="add">Add entry</button>
+      </div>
+      <p id="status" role="status"></p>
+      <ul id="entries"></ul>
+      <article id="detail" hidden></article>
+      <form id="editor" hidden>
+        <h2>Entry draft</h2>
+        <label>Title <input name="title" maxlength="100" required></label>
+        <label>Category <select name="category" required></select></label>
+        <label>Date <input name="date" type="date" required></label>
+        <label>Notes <textarea name="notes" maxlength="4000" rows="4"></textarea></label>
+        <div class="coordinates">
+          <label>Latitude <input name="latitude" type="number" min="-90" max="90" step="any" required></label>
+          <label>Longitude <input name="longitude" type="number" min="-180" max="180" step="any" required></label>
+        </div>
+        <div class="actions">
+          <button type="button" id="pin" aria-pressed="false">Pick pin on map</button>
+          <button type="button" id="gps">Use my location</button>
+        </div>
+        <label>Photo <input id="photo" type="file" accept="image/*"></label>
+        <p>Before sharing anything, check for identifiable strangers and sensitive locations.</p>
+        <img id="preview" alt="Draft photo preview" hidden>
+        <button type="button" id="remove" hidden>Remove photo</button>
+        <details id="latest" hidden>
+          <summary>Latest saved version</summary>
+          <p id="latest-text" class="notes"></p>
+        </details>
+        <div class="actions">
+          <button type="submit" id="save">Save entry</button>
+          <button type="button" id="rebase" hidden>Use latest version for this draft</button>
+          <button type="button" id="discard">Discard draft</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
