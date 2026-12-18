@@ -29,6 +29,23 @@ npx wrangler deploy --dry-run
 
 The Vite dev server uses bundled synthetic entries and browser-local demo data. It makes no GitHub writes and needs no secrets. The production build removes the demo adapter and fixtures. CI runs lint, typecheck, the model and Worker tests, and the frontend build. Worker tests use locally signed Access JWTs, synthetic JPEGs and a mocked GitHub API.
 
+## Browser-local journal (no account or Worker required)
+
+If Cloudflare returns “Route unavailable” or the protected API is not configured, use the separate local-journal mode instead. This is not a fallback that weakens cloud authentication.
+
+```sh
+npm ci
+npm run dev:local
+```
+
+For a static build, run `npm run build:local` and then `npm run preview:local`. The build output is `dist-local/`; a static host can serve that directory at an HTTPS origin. Do not deploy it over the protected cloud deployment by accident. Do not use `file://` or a non-localhost HTTP origin.
+
+- Starts with an empty journal, not the synthetic demo. Add, edit, delete, filter, pick pins manually and attach processed photos without a GitHub token or backend.
+- Data and drafts are stored only in the current browser profile and origin, separately from the developer demo and cloud mode. Clearing site data, private browsing or changing domains can lose or isolate the journal. No cross-device sync or cloud backup is provided.
+- Browser storage quotas limit photo capacity. A failed write leaves the previous journal intact; the editor retains the draft.
+- Use a private browser profile; do not record sensitive personal details or private locations. The map still needs an internet connection for OpenStreetMap tiles; the tile service sees the viewed tile coordinates, as described below.
+- The standard `npm run build` and `npm run deploy` still produce the authenticated cloud application. Its Access requirements and private storage are unchanged.
+
 ## Private deployment
 
 1. Create a **separate private** GitHub repository for the journal and initialize its content branch with a commit such as a README. Create a fine-grained GitHub token for that repository only, with **Contents: Read and write** and the automatically granted metadata permission. Keep the repository private and restrict collaborators. Treat its branch as application-managed.
