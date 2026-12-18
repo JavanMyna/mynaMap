@@ -9,7 +9,10 @@
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test test/*.test.ts",
     "build": "vite build",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "dev:local": "vite --mode local-journal",
+    "build:local": "vite build --mode local-journal --outDir dist-local",
+    "preview:local": "vite preview --mode local-journal --outDir dist-local"
   },
   "dependencies": {
     "jose": "^6.3.0",
