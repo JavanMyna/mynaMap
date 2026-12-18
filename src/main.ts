@@ -6,7 +6,7 @@ import shadowUrl from 'leaflet/dist/images/marker-shadow.png'
 import './style.css'
 import { categories, record, validEntry, validId, validPlace } from './model.ts'
 import type { Change, Entry, Place, Snapshot } from './model.ts'
-import { photoUrl, readJournal, RequestError, writeJournal } from './api.ts'
+import { localJournalMode, photoUrl, readJournal, RequestError, writeJournal } from './api.ts'
 import { preparePhoto } from './photo.ts'
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -33,7 +33,7 @@ type Draft = {
   photoData?: string
   pending?: string
 }
-const draftKey = import.meta.env.DEV ? 'mynamap-demo-draft' : 'mynamap-draft-v1'
+const draftKey = localJournalMode ? 'mynamap-local-draft-v1' : import.meta.env.DEV ? 'mynamap-demo-draft' : 'mynamap-draft-v1'
 const input = (name: typeof fields[number]) => editor.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 for (const category of categories) {
   filter.add(new Option(category))
@@ -58,7 +58,7 @@ let selected: string | undefined
 let draft: Draft | undefined
 let picking = false
 let busy = false
-const demoPrefix = import.meta.env.DEV ? 'Synthetic local demo. ' : ''
+const demoPrefix = localJournalMode ? 'Saved on this browser only. ' : import.meta.env.DEV ? 'Synthetic local demo. ' : ''
 
 function announce(message: string) {
   status.textContent = demoPrefix + message
@@ -371,7 +371,7 @@ editor.addEventListener('submit', async event => {
 
 let pendingDelete: Extract<Change, { action: 'delete' }> | undefined
 async function deleteEntry(entry: Entry) {
-  if (!snapshot || busy || !confirm(`Delete “${entry.title}”? Git history can still retain the entry and its photo.`)) return
+  if (!snapshot || busy || !confirm(localJournalMode ? `Delete “${entry.title}” from this browser?` : `Delete “${entry.title}”? Git history can still retain the entry and its photo.`)) return
   if (pendingDelete?.id !== entry.id || pendingDelete.revision !== snapshot.revision) {
     pendingDelete = { action: 'delete', id: entry.id, revision: snapshot.revision, operation: crypto.randomUUID() }
   }

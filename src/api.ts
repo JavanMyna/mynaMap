@@ -1,4 +1,4 @@
-import { validJournal } from './model.ts'
+import { applyChange, emptyJournal, record, validJournal } from './model.ts'
 import type { Change, Snapshot } from './model.ts'
 
 export class RequestError extends Error {
@@ -10,29 +10,42 @@ export class RequestError extends Error {
 }
 
 type Demo = Snapshot & { photos: Record<string, string>; operation?: string }
-const demoKey = 'mynamap-synthetic-demo'
+export const localJournalMode = import.meta.env.MODE === 'local-journal'
+const browserMode = localJournalMode || import.meta.env.DEV
+const demoKey = localJournalMode ? 'mynamap-local-journal-v1' : 'mynamap-synthetic-demo'
 let demo: Demo | undefined
 
 async function demoState(): Promise<Demo> {
-  if (demo) return demo
-  const stored = localStorage.getItem(demoKey)
-  if (stored) return JSON.parse(stored) as Demo
+  let stored: string | null
+  try { stored = localStorage.getItem(demoKey) }
+  catch { throw new Error('Browser storage is unavailable. Enable site storage and reload.') }
+  if (stored !== null) {
+    let value: unknown
+    try { value = JSON.parse(stored) } catch { throw new Error('Saved journal is unreadable. Existing data has not been overwritten.') }
+    if (!record(value) || typeof value.revision !== 'string' || !validJournal(value.journal) ||
+        !record(value.photos) || !Object.values(value.photos).every(photo => typeof photo === 'string') ||
+        (value.operation !== undefined && typeof value.operation !== 'string')) {
+      throw new Error('Saved journal is invalid. Existing data has not been overwritten.')
+    }
+    return value as Demo
+  }
+  if (localJournalMode) return { revision: 'local-initial', journal: emptyJournal, photos: {} }
   const { sample } = await import('./sample.ts')
   return { revision: 'demo', journal: sample, photos: {} }
 }
 
 async function journalRequest(change?: Change): Promise<Snapshot> {
-  if (import.meta.env.DEV) {
+  if (browserMode) {
     const current = await demoState()
     if (!change || current.operation === change.operation) return (demo = current)
     if (current.revision !== change.revision) throw new RequestError(409, 'The journal changed. Refresh and review your draft.')
-    const { applyChange } = await import("./model.ts")
     const photos = { ...current.photos }
     if (change.action === 'delete') delete photos[change.id]
     else if (change.photo) photos[change.entry.id] = change.photo
     else if (!change.entry.photo) delete photos[change.entry.id]
     const next = { journal: applyChange(current.journal, change), revision: crypto.randomUUID(), photos, operation: change.operation }
-    localStorage.setItem(demoKey, JSON.stringify(next))
+    try { localStorage.setItem(demoKey, JSON.stringify(next)) }
+    catch { throw new Error('Browser storage is full or unavailable. The previous journal is unchanged; try a smaller photo or free storage.') }
     return (demo = next)
   }
   const response = await fetch('/api/journal', {
@@ -52,6 +65,6 @@ async function journalRequest(change?: Change): Promise<Snapshot> {
 export const readJournal = () => journalRequest()
 export const writeJournal = (change: Change) => journalRequest(change)
 export function photoUrl(id: string) {
-  if (!import.meta.env.DEV) return `/api/photos/${id}`
+  if (!browserMode) return `/api/photos/${id}`
   return demo?.photos[id] ? `data:image/jpeg;base64,${demo.photos[id]}` : ''
 }
